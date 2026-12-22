@@ -9,13 +9,15 @@ import javax.lang.model.element.ExecutableElement;
 import javax.lang.model.element.Modifier;
 import org.jspecify.annotations.Nullable;
 
+// A mutable model that the strategies fill in, so it holds state and has no behaviour of its own by design.
+@SuppressWarnings("PMD.DataClass")
 public class ClassModel {
 
     private String className = "";
-    private boolean hasErrors = false;
+    private boolean errorsDetected;
     private final List<Modifier> modifiers = new ArrayList<>();
     private final List<TypeName> superinterfaces = new ArrayList<>();
-    private @Nullable TypeName superclass = null;
+    private @Nullable TypeName superclass;
     private final List<Property> properties = new ArrayList<>();
     private final List<FieldSpec> fields = new ArrayList<>();
     private final List<MethodSpec> methods = new ArrayList<>();
@@ -25,16 +27,16 @@ public class ClassModel {
         return className;
     }
 
-    public void setClassName(String className) {
+    public void setClassName(final String className) {
         this.className = className;
     }
 
     public boolean hasErrors() {
-        return hasErrors;
+        return errorsDetected;
     }
 
-    public void setHasErrors(boolean hasErrors) {
-        this.hasErrors = hasErrors;
+    public void setHasErrors(final boolean hasErrors) {
+        this.errorsDetected = hasErrors;
     }
 
     public List<Modifier> getModifiers() {
@@ -49,7 +51,7 @@ public class ClassModel {
         return superclass;
     }
 
-    public void setSuperclass(TypeName superclass) {
+    public void setSuperclass(final TypeName superclass) {
         this.superclass = superclass;
     }
 

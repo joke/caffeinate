@@ -10,6 +10,8 @@ import java.lang.annotation.Documented;
 import java.lang.annotation.Repeatable;
 import java.lang.annotation.Retention;
 
+// The fully qualified Target avoids a clash with the nested Target enum below, so the import rule is suppressed.
+@SuppressWarnings("PMD.UseTypeImports")
 @Documented
 @Retention(SOURCE)
 @java.lang.annotation.Target({TYPE, METHOD})

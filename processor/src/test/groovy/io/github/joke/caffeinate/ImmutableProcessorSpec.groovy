@@ -9,7 +9,6 @@ import static com.google.testing.compile.Compiler.javac
 class ImmutableProcessorSpec extends Specification {
 
     def 'generates implementation for @Immutable interface'() {
-        given:
         def source = JavaFileObjects.forSourceString('test.Person', '''\
             package test;
             import io.github.joke.caffeinate.Immutable;
@@ -17,14 +16,13 @@ class ImmutableProcessorSpec extends Specification {
             public interface Person {}
         ''')
 
-        when:
+        expect:
         def compilation = javac()
             .withProcessors(new CaffeinateProcessor())
             .compile(source)
 
-        then:
         compilation.status() == Compilation.Status.SUCCESS
-        compilation.generatedSourceFile('test.PersonImpl').isPresent()
+        compilation.generatedSourceFile('test.PersonImpl').present
 
         and:
         def generated = compilation.generatedSourceFile('test.PersonImpl')
@@ -34,7 +32,6 @@ class ImmutableProcessorSpec extends Specification {
     }
 
     def 'fails when @Immutable applied to a class'() {
-        given:
         def source = JavaFileObjects.forSourceString('test.Person', '''\
             package test;
             import io.github.joke.caffeinate.Immutable;
@@ -42,12 +39,11 @@ class ImmutableProcessorSpec extends Specification {
             public class Person {}
         ''')
 
-        when:
+        expect:
         def compilation = javac()
             .withProcessors(new CaffeinateProcessor())
             .compile(source)
 
-        then:
         compilation.status() == Compilation.Status.FAILURE
         compilation.errors().any {
             it.getMessage(null).contains('@Immutable can only be applied to interfaces or abstract classes')
@@ -55,7 +51,6 @@ class ImmutableProcessorSpec extends Specification {
     }
 
     def 'generates field, getter, and constructor for single getter method'() {
-        given:
         def source = JavaFileObjects.forSourceString('test.Person', '''\
             package test;
             import io.github.joke.caffeinate.Immutable;
@@ -65,12 +60,11 @@ class ImmutableProcessorSpec extends Specification {
             }
         ''')
 
-        when:
+        expect:
         def compilation = javac()
             .withProcessors(new CaffeinateProcessor())
             .compile(source)
 
-        then:
         compilation.status() == Compilation.Status.SUCCESS
 
         and:
@@ -84,7 +78,6 @@ class ImmutableProcessorSpec extends Specification {
     }
 
     def 'generates fields and constructor for multiple getter methods'() {
-        given:
         def source = JavaFileObjects.forSourceString('test.Person', '''\
             package test;
             import io.github.joke.caffeinate.Immutable;
@@ -95,12 +88,11 @@ class ImmutableProcessorSpec extends Specification {
             }
         ''')
 
-        when:
+        expect:
         def compilation = javac()
             .withProcessors(new CaffeinateProcessor())
             .compile(source)
 
-        then:
         compilation.status() == Compilation.Status.SUCCESS
 
         and:
@@ -114,7 +106,6 @@ class ImmutableProcessorSpec extends Specification {
     }
 
     def 'generates field from boolean is* getter'() {
-        given:
         def source = JavaFileObjects.forSourceString('test.Status', '''\
             package test;
             import io.github.joke.caffeinate.Immutable;
@@ -124,12 +115,11 @@ class ImmutableProcessorSpec extends Specification {
             }
         ''')
 
-        when:
+        expect:
         def compilation = javac()
             .withProcessors(new CaffeinateProcessor())
             .compile(source)
 
-        then:
         compilation.status() == Compilation.Status.SUCCESS
 
         and:
@@ -141,7 +131,6 @@ class ImmutableProcessorSpec extends Specification {
     }
 
     def 'fails when method has parameters'() {
-        given:
         def source = JavaFileObjects.forSourceString('test.Person', '''\
             package test;
             import io.github.joke.caffeinate.Immutable;
@@ -151,12 +140,11 @@ class ImmutableProcessorSpec extends Specification {
             }
         ''')
 
-        when:
+        expect:
         def compilation = javac()
             .withProcessors(new CaffeinateProcessor())
             .compile(source)
 
-        then:
         compilation.status() == Compilation.Status.FAILURE
         compilation.errors().any {
             it.getMessage(null).contains('must have no parameters')
@@ -164,7 +152,6 @@ class ImmutableProcessorSpec extends Specification {
     }
 
     def 'fails when method returns void'() {
-        given:
         def source = JavaFileObjects.forSourceString('test.Person', '''\
             package test;
             import io.github.joke.caffeinate.Immutable;
@@ -174,12 +161,11 @@ class ImmutableProcessorSpec extends Specification {
             }
         ''')
 
-        when:
+        expect:
         def compilation = javac()
             .withProcessors(new CaffeinateProcessor())
             .compile(source)
 
-        then:
         compilation.status() == Compilation.Status.FAILURE
         compilation.errors().any {
             it.getMessage(null).contains('must not return void')
@@ -187,7 +173,6 @@ class ImmutableProcessorSpec extends Specification {
     }
 
     def 'fails when method name does not follow get/is convention'() {
-        given:
         def source = JavaFileObjects.forSourceString('test.Person', '''\
             package test;
             import io.github.joke.caffeinate.Immutable;
@@ -197,12 +182,11 @@ class ImmutableProcessorSpec extends Specification {
             }
         ''')
 
-        when:
+        expect:
         def compilation = javac()
             .withProcessors(new CaffeinateProcessor())
             .compile(source)
 
-        then:
         compilation.status() == Compilation.Status.FAILURE
         compilation.errors().any {
             it.getMessage(null).contains('must follow get*/is* naming convention')
@@ -210,7 +194,6 @@ class ImmutableProcessorSpec extends Specification {
     }
 
     def 'fails when @Immutable applied to an enum'() {
-        given:
         def source = JavaFileObjects.forSourceString('test.Color', '''\
             package test;
             import io.github.joke.caffeinate.Immutable;
@@ -218,12 +201,11 @@ class ImmutableProcessorSpec extends Specification {
             public enum Color { RED, GREEN, BLUE }
         ''')
 
-        when:
+        expect:
         def compilation = javac()
             .withProcessors(new CaffeinateProcessor())
             .compile(source)
 
-        then:
         compilation.status() == Compilation.Status.FAILURE
         compilation.errors().any {
             it.getMessage(null).contains('@Immutable can only be applied to interfaces or abstract classes')
@@ -231,7 +213,6 @@ class ImmutableProcessorSpec extends Specification {
     }
 
     def 'generates field and getter for getter inherited from parent interface'() {
-        given:
         def named = JavaFileObjects.forSourceString('test.Named', '''\
             package test;
             interface Named { String getName(); }
@@ -245,12 +226,11 @@ class ImmutableProcessorSpec extends Specification {
             }
         ''')
 
-        when:
+        expect:
         def compilation = javac()
             .withProcessors(new CaffeinateProcessor())
             .compile(named, source)
 
-        then:
         compilation.status() == Compilation.Status.SUCCESS
 
         and:
@@ -264,7 +244,6 @@ class ImmutableProcessorSpec extends Specification {
     }
 
     def 'collects abstract methods from multi-level interface hierarchy'() {
-        given:
         def identifiable = JavaFileObjects.forSourceString('test.Identifiable', '''\
             package test;
             interface Identifiable { String getId(); }
@@ -282,12 +261,11 @@ class ImmutableProcessorSpec extends Specification {
             }
         ''')
 
-        when:
+        expect:
         def compilation = javac()
             .withProcessors(new CaffeinateProcessor())
             .compile(identifiable, named, source)
 
-        then:
         compilation.status() == Compilation.Status.SUCCESS
 
         and:
@@ -303,7 +281,6 @@ class ImmutableProcessorSpec extends Specification {
     }
 
     def 'generates implementation extending abstract class'() {
-        given:
         def source = JavaFileObjects.forSourceString('test.AbstractEntity', '''\
             package test;
             import io.github.joke.caffeinate.Immutable;
@@ -313,12 +290,11 @@ class ImmutableProcessorSpec extends Specification {
             }
         ''')
 
-        when:
+        expect:
         def compilation = javac()
             .withProcessors(new CaffeinateProcessor())
             .compile(source)
 
-        then:
         compilation.status() == Compilation.Status.SUCCESS
 
         and:
@@ -332,7 +308,6 @@ class ImmutableProcessorSpec extends Specification {
     }
 
     def 'collects abstract methods from abstract class hierarchy'() {
-        given:
         def base = JavaFileObjects.forSourceString('test.Base', '''\
             package test;
             public abstract class Base {
@@ -348,12 +323,11 @@ class ImmutableProcessorSpec extends Specification {
             }
         ''')
 
-        when:
+        expect:
         def compilation = javac()
             .withProcessors(new CaffeinateProcessor())
             .compile(base, source)
 
-        then:
         compilation.status() == Compilation.Status.SUCCESS
 
         and:
@@ -367,7 +341,6 @@ class ImmutableProcessorSpec extends Specification {
     }
 
     def 'fails when @Immutable applied to abstract class with no no-args constructor'() {
-        given:
         def source = JavaFileObjects.forSourceString('test.AbstractEntity', '''\
             package test;
             import io.github.joke.caffeinate.Immutable;
@@ -378,12 +351,11 @@ class ImmutableProcessorSpec extends Specification {
             }
         ''')
 
-        when:
+        expect:
         def compilation = javac()
             .withProcessors(new CaffeinateProcessor())
             .compile(source)
 
-        then:
         compilation.status() == Compilation.Status.FAILURE
         compilation.errors().any {
             it.getMessage(null).contains('requires a no-args constructor')
@@ -391,7 +363,6 @@ class ImmutableProcessorSpec extends Specification {
     }
 
     def 'propagates @Nullable to field, getter, and constructor parameter'() {
-        given:
         def nullable = JavaFileObjects.forSourceString('test.Nullable', '''\
             package test;
             public @interface Nullable {}
@@ -406,12 +377,11 @@ class ImmutableProcessorSpec extends Specification {
             }
         ''')
 
-        when:
+        expect:
         def compilation = javac()
             .withProcessors(new CaffeinateProcessor())
             .compile(nullable, source)
 
-        then:
         compilation.status() == Compilation.Status.SUCCESS
 
         and:
@@ -424,7 +394,6 @@ class ImmutableProcessorSpec extends Specification {
     }
 
     def 'propagates @Nullable from inherited getter to field, getter, and constructor parameter'() {
-        given:
         def nullable = JavaFileObjects.forSourceString('test.Nullable', '''\
             package test;
             public @interface Nullable {}
@@ -442,12 +411,11 @@ class ImmutableProcessorSpec extends Specification {
             }
         ''')
 
-        when:
+        expect:
         def compilation = javac()
             .withProcessors(new CaffeinateProcessor())
             .compile(nullable, named, source)
 
-        then:
         compilation.status() == Compilation.Status.SUCCESS
 
         and:

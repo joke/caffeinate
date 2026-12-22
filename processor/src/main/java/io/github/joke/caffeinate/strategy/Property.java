@@ -4,6 +4,8 @@ import com.palantir.javapoet.AnnotationSpec;
 import com.palantir.javapoet.TypeName;
 import java.util.List;
 
+// An immutable value object that describes one property. It holds data and has no behaviour of its own by design.
+@SuppressWarnings("PMD.DataClass")
 public class Property {
 
     private final String fieldName;
@@ -11,7 +13,11 @@ public class Property {
     private final String getterName;
     private final List<AnnotationSpec> annotations;
 
-    public Property(String fieldName, TypeName type, String getterName, List<AnnotationSpec> annotations) {
+    public Property(
+            final String fieldName,
+            final TypeName type,
+            final String getterName,
+            final List<AnnotationSpec> annotations) {
         this.fieldName = fieldName;
         this.type = type;
         this.getterName = getterName;

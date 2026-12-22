@@ -6,6 +6,8 @@ import io.github.joke.caffeinate.strategy.Property
 import spock.lang.Specification
 import spock.lang.Subject
 
+import javax.lang.model.type.NoType
+import javax.lang.model.element.Element
 import javax.annotation.processing.Messager
 import javax.lang.model.element.ElementKind
 import javax.lang.model.element.ElementVisitor
@@ -38,7 +40,7 @@ class SetterValidationStrategySpec extends Specification {
         strategy.generate(source, model)
 
         then:
-        0 * messager.printMessage(Diagnostic.Kind.ERROR, *_)
+        0 * messager.printMessage(Diagnostic.Kind.ERROR, { it instanceof CharSequence }) { it instanceof Element }
         0 * _
 
         expect:
@@ -79,7 +81,7 @@ class SetterValidationStrategySpec extends Specification {
         strategy.generate(source, model)
 
         then:
-        1 * messager.printMessage(Diagnostic.Kind.ERROR, _, setter)
+        1 * messager.printMessage(Diagnostic.Kind.ERROR, { it instanceof CharSequence }, setter)
         0 * _
 
         expect:
@@ -94,7 +96,7 @@ class SetterValidationStrategySpec extends Specification {
         strategy.generate(source, model)
 
         then:
-        0 * messager.printMessage(*_)
+        0 * messager.printMessage({ it instanceof Diagnostic.Kind }, { it instanceof CharSequence }) { it instanceof Element }
         0 * _
 
         expect:
@@ -102,50 +104,50 @@ class SetterValidationStrategySpec extends Specification {
     }
 
     private DeclaredType mockDeclaredType(String simpleName, String qualifiedName) {
-        final typeElement = Stub(TypeElement)
-        final simpleNameObj = Stub(Name)
+        final TypeElement typeElement = Stub()
+        final Name simpleNameObj = Stub()
         simpleNameObj.toString() >> simpleName
         typeElement.simpleName >> simpleNameObj
-        final qualifiedNameObj = Stub(Name)
+        final Name qualifiedNameObj = Stub()
         qualifiedNameObj.toString() >> qualifiedName
         typeElement.qualifiedName >> qualifiedNameObj
         typeElement.kind >> ElementKind.CLASS
 
-        final packageElement = Stub(PackageElement)
-        final packageName = Stub(Name)
+        final PackageElement packageElement = Stub()
+        final Name packageName = Stub()
         packageName.toString() >> qualifiedName.substring(0, qualifiedName.lastIndexOf('.'))
         packageElement.qualifiedName >> packageName
         packageElement.simpleName >> packageName
         packageElement.kind >> ElementKind.PACKAGE
         packageElement.enclosingElement >> null
-        packageElement.accept(*_) >> { ElementVisitor visitor, Object p -> visitor.visitPackage(packageElement, p) }
+        packageElement.accept({ it instanceof ElementVisitor }) { it == null } >> { ElementVisitor visitor, Object p -> visitor.visitPackage(packageElement, p) }
 
         typeElement.enclosingElement >> packageElement
-        typeElement.accept(*_) >> { ElementVisitor visitor, Object p -> visitor.visitType(typeElement, p) }
+        typeElement.accept({ it instanceof ElementVisitor }) { it == null } >> { ElementVisitor visitor, Object p -> visitor.visitType(typeElement, p) }
 
-        final noType = Stub(javax.lang.model.type.NoType)
+        final NoType noType = Stub()
         noType.kind >> TypeKind.NONE
 
-        final declaredType = Stub(DeclaredType)
+        final DeclaredType declaredType = Stub()
         declaredType.kind >> TypeKind.DECLARED
         declaredType.asElement() >> typeElement
         declaredType.typeArguments >> []
         declaredType.enclosingType >> noType
-        declaredType.accept(*_) >> { TypeVisitor visitor, Object p -> visitor.visitDeclared(declaredType, p) }
+        declaredType.accept({ it instanceof TypeVisitor }) { it == null } >> { TypeVisitor visitor, Object p -> visitor.visitDeclared(declaredType, p) }
 
-        return declaredType
+        declaredType
     }
 
     private ExecutableElement mockSetter(String name, DeclaredType paramType) {
-        final setter = Stub(ExecutableElement)
-        final simpleName = Stub(Name)
+        final ExecutableElement setter = Stub()
+        final Name simpleName = Stub()
         simpleName.toString() >> name
         setter.simpleName >> simpleName
 
-        final param = Stub(VariableElement)
+        final VariableElement param = Stub()
         param.asType() >> paramType
         setter.parameters >> [param]
 
-        return setter
+        setter
     }
 }

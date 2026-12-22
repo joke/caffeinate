@@ -5,6 +5,7 @@ import io.github.joke.caffeinate.strategy.GenerationStrategy
 import spock.lang.Specification
 import spock.lang.Subject
 
+import javax.lang.model.element.Element
 import javax.annotation.processing.Filer
 import javax.lang.model.element.ElementKind
 import javax.lang.model.element.ElementVisitor
@@ -35,13 +36,13 @@ class ImmutableGeneratorSpec extends Specification {
         generator.generate(source)
 
         then:
-        1 * analysisStrategy.generate(source, _) >> { TypeElement s, ClassModel m ->
+        1 * analysisStrategy.generate(source) { it instanceof ClassModel } >> { TypeElement s, ClassModel m ->
             order << 'analysis'
             m.className = 'PersonImpl'
             m.modifiers.add(Modifier.PUBLIC)
         }
-        1 * generationStrategy.generate(source, _) >> { order << 'generation' }
-        1 * filer.createSourceFile(*_) >> mockJavaFileObject()
+        1 * generationStrategy.generate(source) { it instanceof ClassModel } >> { order << 'generation' }
+        1 * filer.createSourceFile({ it instanceof CharSequence }) { it instanceof Element[] } >> mockJavaFileObject()
         0 * _
 
         expect:
@@ -55,11 +56,11 @@ class ImmutableGeneratorSpec extends Specification {
         generator.generate(source)
 
         then:
-        1 * analysisStrategy.generate(source, _) >> { TypeElement s, ClassModel m ->
+        1 * analysisStrategy.generate(source) { it instanceof ClassModel } >> { TypeElement s, ClassModel m ->
             m.hasErrors = true
         }
-        0 * generationStrategy.generate(*_)
-        0 * filer.createSourceFile(*_)
+        0 * generationStrategy.generate(source) { it instanceof ClassModel }
+        0 * filer.createSourceFile({ it instanceof CharSequence }) { it instanceof Element[] }
         0 * _
     }
 
@@ -70,43 +71,43 @@ class ImmutableGeneratorSpec extends Specification {
         generator.generate(source)
 
         then:
-        1 * analysisStrategy.generate(source, _) >> { TypeElement s, ClassModel m ->
+        1 * analysisStrategy.generate(source) { it instanceof ClassModel } >> { TypeElement s, ClassModel m ->
             m.className = 'PersonImpl'
             m.modifiers.add(Modifier.PUBLIC)
         }
-        1 * generationStrategy.generate(source, _)
-        1 * filer.createSourceFile(*_) >> mockJavaFileObject()
+        1 * generationStrategy.generate(source) { it instanceof ClassModel }
+        1 * filer.createSourceFile({ it instanceof CharSequence }) { it instanceof Element[] } >> mockJavaFileObject()
         0 * _
     }
 
     private TypeElement mockTypeElement(String simpleName) {
-        final packageElement = Stub(PackageElement)
-        final packageName = Stub(Name)
+        final PackageElement packageElement = Stub()
+        final Name packageName = Stub()
         packageName.toString() >> 'test'
         packageElement.qualifiedName >> packageName
         packageElement.simpleName >> packageName
         packageElement.kind >> ElementKind.PACKAGE
         packageElement.enclosingElement >> null
-        packageElement.accept(*_) >> { ElementVisitor visitor, Object p -> visitor.visitPackage(packageElement, p) }
+        packageElement.accept({ it instanceof ElementVisitor }) { it == null } >> { ElementVisitor visitor, Object p -> visitor.visitPackage(packageElement, p) }
 
-        final element = Stub(TypeElement)
-        final name = Stub(Name)
+        final TypeElement element = Stub()
+        final Name name = Stub()
         name.toString() >> simpleName
         element.simpleName >> name
         element.kind >> ElementKind.INTERFACE
 
-        final qualifiedName = Stub(Name)
+        final Name qualifiedName = Stub()
         qualifiedName.toString() >> "test.${simpleName}"
         element.qualifiedName >> qualifiedName
         element.enclosingElement >> packageElement
-        element.accept(*_) >> { ElementVisitor visitor, Object p -> visitor.visitType(element, p) }
+        element.accept({ it instanceof ElementVisitor }) { it == null } >> { ElementVisitor visitor, Object p -> visitor.visitType(element, p) }
 
-        return element
+        element
     }
 
     private JavaFileObject mockJavaFileObject() {
-        Stub(JavaFileObject) {
-            openWriter() >> new StringWriter()
-        }
+        final JavaFileObject file = Stub()
+        file.openWriter() >> new StringWriter()
+        file
     }
 }

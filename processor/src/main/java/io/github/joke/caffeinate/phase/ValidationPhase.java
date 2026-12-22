@@ -1,9 +1,10 @@
 package io.github.joke.caffeinate.phase;
 
+import static java.lang.annotation.RetentionPolicy.RUNTIME;
+
 import java.lang.annotation.Retention;
-import java.lang.annotation.RetentionPolicy;
 import javax.inject.Qualifier;
 
 @Qualifier
-@Retention(RetentionPolicy.RUNTIME)
+@Retention(RUNTIME)
 public @interface ValidationPhase {}

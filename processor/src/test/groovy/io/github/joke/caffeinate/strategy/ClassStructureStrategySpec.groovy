@@ -61,27 +61,27 @@ class ClassStructureStrategySpec extends Specification {
     }
 
     private TypeElement mockTypeElement(String simpleName, ElementKind kind) {
-        final packageElement = Stub(PackageElement)
-        final packageName = Stub(Name)
+        final PackageElement packageElement = Stub()
+        final Name packageName = Stub()
         packageName.toString() >> 'test'
         packageElement.qualifiedName >> packageName
         packageElement.simpleName >> packageName
         packageElement.kind >> ElementKind.PACKAGE
         packageElement.enclosingElement >> null
-        packageElement.accept(*_) >> { ElementVisitor visitor, Object p -> visitor.visitPackage(packageElement, p) }
+        packageElement.accept({ it instanceof ElementVisitor }) { it == null } >> { ElementVisitor visitor, Object p -> visitor.visitPackage(packageElement, p) }
 
-        final element = Stub(TypeElement)
-        final name = Stub(Name)
+        final TypeElement element = Stub()
+        final Name name = Stub()
         name.toString() >> simpleName
         element.simpleName >> name
         element.kind >> kind
 
-        final qualifiedName = Stub(Name)
+        final Name qualifiedName = Stub()
         qualifiedName.toString() >> "test.${simpleName}"
         element.qualifiedName >> qualifiedName
         element.enclosingElement >> packageElement
-        element.accept(*_) >> { ElementVisitor visitor, Object p -> visitor.visitType(element, p) }
+        element.accept({ it instanceof ElementVisitor }) { it == null } >> { ElementVisitor visitor, Object p -> visitor.visitType(element, p) }
 
-        return element
+        element
     }
 }

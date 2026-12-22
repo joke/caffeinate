@@ -1,5 +1,6 @@
 package io.github.joke.caffeinate.strategy
 
+import org.spockframework.mock.ZeroOrNullResponse
 import spock.lang.Specification
 import spock.lang.Subject
 
@@ -19,7 +20,7 @@ import javax.tools.Diagnostic
 class PropertyDiscoveryStrategySpec extends Specification {
 
     Messager messager = Mock()
-    Types types = Mock()
+    Types types = Stub(defaultResponse: ZeroOrNullResponse.INSTANCE)
     final resolver = new TypeHierarchyResolver(types)
     final strategy = new PropertyDiscoveryStrategy(messager, resolver)
 
@@ -32,7 +33,7 @@ class PropertyDiscoveryStrategySpec extends Specification {
         strategy.generate(source, model)
 
         then:
-        0 * messager._
+        0 * _
 
         expect:
         model.properties.size() == 1
@@ -40,7 +41,7 @@ class PropertyDiscoveryStrategySpec extends Specification {
     }
 
     def 'reports error for method with parameters'() {
-        final param = Mock(VariableElement)
+        final VariableElement param = Stub(defaultResponse: ZeroOrNullResponse.INSTANCE)
         final method = mockExecutableElement('getName', TypeKind.DECLARED, [param])
         final source = mockSourceElement([method])
         final model = new ClassModel()
@@ -50,7 +51,7 @@ class PropertyDiscoveryStrategySpec extends Specification {
 
         then:
         1 * messager.printMessage(Diagnostic.Kind.ERROR, { it.contains('must have no parameters') }, method)
-        0 * messager._
+        0 * _
 
         expect:
         model.hasErrors()
@@ -66,7 +67,7 @@ class PropertyDiscoveryStrategySpec extends Specification {
 
         then:
         1 * messager.printMessage(Diagnostic.Kind.ERROR, { it.contains('must not return void') }, method)
-        0 * messager._
+        0 * _
 
         expect:
         model.hasErrors()
@@ -82,7 +83,7 @@ class PropertyDiscoveryStrategySpec extends Specification {
 
         then:
         1 * messager.printMessage(Diagnostic.Kind.ERROR, { it.contains('must follow get*/is* naming convention') }, method)
-        0 * messager._
+        0 * _
 
         expect:
         model.hasErrors()
@@ -98,8 +99,8 @@ class PropertyDiscoveryStrategySpec extends Specification {
         strategy.generate(source, model)
 
         then:
-        1 * messager.printMessage(Diagnostic.Kind.ERROR, _, badMethod)
-        0 * messager._
+        1 * messager.printMessage(Diagnostic.Kind.ERROR, { it instanceof CharSequence }, badMethod)
+        0 * _
 
         expect:
         model.properties.size() == 1
@@ -109,41 +110,41 @@ class PropertyDiscoveryStrategySpec extends Specification {
     // --- helpers ---
 
     private TypeElement mockSourceElement(List<ExecutableElement> methods) {
-        final source = Mock(TypeElement)
+        final TypeElement source = Stub(defaultResponse: ZeroOrNullResponse.INSTANCE)
         source.interfaces >> []
-        final superclass = Mock(TypeMirror)
+        final TypeMirror superclass = Stub(defaultResponse: ZeroOrNullResponse.INSTANCE)
         superclass.kind >> TypeKind.NONE
         source.superclass >> superclass
         source.enclosedElements >> methods
-        return source
+        source
     }
 
     private ExecutableElement mockGetterMethod(String name, TypeKind returnKind) {
-        final method = Mock(ExecutableElement)
-        final simpleName = Mock(Name)
+        final ExecutableElement method = Stub(defaultResponse: ZeroOrNullResponse.INSTANCE)
+        final Name simpleName = Stub(defaultResponse: ZeroOrNullResponse.INSTANCE)
         simpleName.toString() >> name
         method.simpleName >> simpleName
         method.parameters >> []
         method.kind >> ElementKind.METHOD
         method.modifiers >> EnumSet.of(Modifier.ABSTRACT, Modifier.PUBLIC)
-        final returnType = Mock(TypeMirror)
+        final TypeMirror returnType = Stub(defaultResponse: ZeroOrNullResponse.INSTANCE)
         returnType.kind >> returnKind
         method.returnType >> returnType
         method.annotationMirrors >> []
-        return method
+        method
     }
 
     private ExecutableElement mockExecutableElement(String name, TypeKind returnKind, List params) {
-        final method = Mock(ExecutableElement)
-        final simpleName = Mock(Name)
+        final ExecutableElement method = Stub(defaultResponse: ZeroOrNullResponse.INSTANCE)
+        final Name simpleName = Stub(defaultResponse: ZeroOrNullResponse.INSTANCE)
         simpleName.toString() >> name
         method.simpleName >> simpleName
         method.parameters >> params
         method.kind >> ElementKind.METHOD
         method.modifiers >> EnumSet.of(Modifier.ABSTRACT, Modifier.PUBLIC)
-        final returnType = Mock(TypeMirror)
+        final TypeMirror returnType = Stub(defaultResponse: ZeroOrNullResponse.INSTANCE)
         returnType.kind >> returnKind
         method.returnType >> returnType
-        return method
+        method
     }
 }

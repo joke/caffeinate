@@ -1,11 +1,7 @@
 package io.github.joke.caffeinate.immutable;
 
-import com.palantir.javapoet.ClassName;
-import com.palantir.javapoet.FieldSpec;
-import com.palantir.javapoet.JavaFile;
-import com.palantir.javapoet.MethodSpec;
-import com.palantir.javapoet.TypeName;
-import com.palantir.javapoet.TypeSpec;
+import static io.github.joke.caffeinate.strategy.ClassModelWriter.write;
+
 import io.github.joke.caffeinate.phase.AnalysisPhase;
 import io.github.joke.caffeinate.phase.GenerationPhase;
 import io.github.joke.caffeinate.strategy.ClassModel;
@@ -14,8 +10,8 @@ import java.io.IOException;
 import java.util.Set;
 import javax.annotation.processing.Filer;
 import javax.inject.Inject;
-import javax.lang.model.element.Modifier;
 import javax.lang.model.element.TypeElement;
+import org.jetbrains.annotations.VisibleForTesting;
 
 public class ImmutableGenerator {
 
@@ -25,50 +21,26 @@ public class ImmutableGenerator {
 
     @Inject
     ImmutableGenerator(
-            @AnalysisPhase Set<GenerationStrategy> analysisStrategies,
-            @GenerationPhase Set<GenerationStrategy> generationStrategies,
-            Filer filer) {
+            @AnalysisPhase final Set<GenerationStrategy> analysisStrategies,
+            @GenerationPhase final Set<GenerationStrategy> generationStrategies,
+            final Filer filer) {
         this.analysisStrategies = analysisStrategies;
         this.generationStrategies = generationStrategies;
         this.filer = filer;
     }
 
-    public void generate(TypeElement source) throws IOException {
-        ClassModel model = new ClassModel();
-
-        for (GenerationStrategy strategy : analysisStrategies) {
-            strategy.generate(source, model);
-        }
-
+    public void generate(final TypeElement source) throws IOException {
+        final var model = new ClassModel();
+        runAll(analysisStrategies, source, model);
         if (model.hasErrors()) {
             return;
         }
+        runAll(generationStrategies, source, model);
+        write(model, source, filer);
+    }
 
-        for (GenerationStrategy strategy : generationStrategies) {
-            strategy.generate(source, model);
-        }
-
-        TypeSpec.Builder builder = TypeSpec.classBuilder(model.getClassName());
-        for (Modifier modifier : model.getModifiers()) {
-            builder.addModifiers(modifier);
-        }
-        for (TypeName superinterface : model.getSuperinterfaces()) {
-            builder.addSuperinterface(superinterface);
-        }
-        if (model.getSuperclass() != null) {
-            builder.superclass(model.getSuperclass());
-        }
-        for (FieldSpec field : model.getFields()) {
-            builder.addField(field);
-        }
-        for (MethodSpec method : model.getMethods()) {
-            builder.addMethod(method);
-        }
-        TypeSpec typeSpec = builder.build();
-
-        ClassName sourceClass = ClassName.get(source);
-        JavaFile javaFile =
-                JavaFile.builder(sourceClass.packageName(), typeSpec).build();
-        javaFile.writeTo(filer);
+    @VisibleForTesting
+    void runAll(final Set<GenerationStrategy> strategies, final TypeElement source, final ClassModel model) {
+        strategies.forEach(strategy -> strategy.generate(source, model));
     }
 }

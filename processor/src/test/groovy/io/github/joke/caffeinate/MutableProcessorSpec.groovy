@@ -9,7 +9,6 @@ import static com.google.testing.compile.Compiler.javac
 class MutableProcessorSpec extends Specification {
 
     def 'generates mutable implementation for @Mutable interface with single getter'() {
-        given:
         def source = JavaFileObjects.forSourceString('test.Person', '''\
             package test;
             import io.github.joke.caffeinate.Mutable;
@@ -19,12 +18,11 @@ class MutableProcessorSpec extends Specification {
             }
         ''')
 
-        when:
+        expect:
         def compilation = javac()
             .withProcessors(new CaffeinateProcessor())
             .compile(source)
 
-        then:
         compilation.status() == Compilation.Status.SUCCESS
 
         and:
@@ -42,7 +40,6 @@ class MutableProcessorSpec extends Specification {
     }
 
     def 'generates mutable fields and both constructors for multiple getters'() {
-        given:
         def source = JavaFileObjects.forSourceString('test.Person', '''\
             package test;
             import io.github.joke.caffeinate.Mutable;
@@ -53,12 +50,11 @@ class MutableProcessorSpec extends Specification {
             }
         ''')
 
-        when:
+        expect:
         def compilation = javac()
             .withProcessors(new CaffeinateProcessor())
             .compile(source)
 
-        then:
         compilation.status() == Compilation.Status.SUCCESS
 
         and:
@@ -74,7 +70,6 @@ class MutableProcessorSpec extends Specification {
     }
 
     def 'generates setter for boolean is* getter'() {
-        given:
         def source = JavaFileObjects.forSourceString('test.Status', '''\
             package test;
             import io.github.joke.caffeinate.Mutable;
@@ -84,12 +79,11 @@ class MutableProcessorSpec extends Specification {
             }
         ''')
 
-        when:
+        expect:
         def compilation = javac()
             .withProcessors(new CaffeinateProcessor())
             .compile(source)
 
-        then:
         compilation.status() == Compilation.Status.SUCCESS
 
         and:
@@ -101,7 +95,6 @@ class MutableProcessorSpec extends Specification {
     }
 
     def 'succeeds when interface declares matching setter'() {
-        given:
         def source = JavaFileObjects.forSourceString('test.Person', '''\
             package test;
             import io.github.joke.caffeinate.Mutable;
@@ -112,12 +105,11 @@ class MutableProcessorSpec extends Specification {
             }
         ''')
 
-        when:
+        expect:
         def compilation = javac()
             .withProcessors(new CaffeinateProcessor())
             .compile(source)
 
-        then:
         compilation.status() == Compilation.Status.SUCCESS
 
         and:
@@ -127,7 +119,6 @@ class MutableProcessorSpec extends Specification {
     }
 
     def 'generates only no-args constructor for empty interface'() {
-        given:
         def source = JavaFileObjects.forSourceString('test.Empty', '''\
             package test;
             import io.github.joke.caffeinate.Mutable;
@@ -135,12 +126,11 @@ class MutableProcessorSpec extends Specification {
             public interface Empty {}
         ''')
 
-        when:
+        expect:
         def compilation = javac()
             .withProcessors(new CaffeinateProcessor())
             .compile(source)
 
-        then:
         compilation.status() == Compilation.Status.SUCCESS
 
         and:
@@ -151,7 +141,6 @@ class MutableProcessorSpec extends Specification {
     }
 
     def 'fails when @Mutable applied to a class'() {
-        given:
         def source = JavaFileObjects.forSourceString('test.Person', '''\
             package test;
             import io.github.joke.caffeinate.Mutable;
@@ -159,12 +148,11 @@ class MutableProcessorSpec extends Specification {
             public class Person {}
         ''')
 
-        when:
+        expect:
         def compilation = javac()
             .withProcessors(new CaffeinateProcessor())
             .compile(source)
 
-        then:
         compilation.status() == Compilation.Status.FAILURE
         compilation.errors().any {
             it.getMessage(null).contains('@Mutable can only be applied to interfaces or abstract classes')
@@ -172,7 +160,6 @@ class MutableProcessorSpec extends Specification {
     }
 
     def 'fails when method name does not follow naming convention'() {
-        given:
         def source = JavaFileObjects.forSourceString('test.Person', '''\
             package test;
             import io.github.joke.caffeinate.Mutable;
@@ -182,12 +169,11 @@ class MutableProcessorSpec extends Specification {
             }
         ''')
 
-        when:
+        expect:
         def compilation = javac()
             .withProcessors(new CaffeinateProcessor())
             .compile(source)
 
-        then:
         compilation.status() == Compilation.Status.FAILURE
         compilation.errors().any {
             it.getMessage(null).contains('must follow get*/is*/set* naming convention')
@@ -195,7 +181,6 @@ class MutableProcessorSpec extends Specification {
     }
 
     def 'fails when declared setter does not match any property'() {
-        given:
         def source = JavaFileObjects.forSourceString('test.Person', '''\
             package test;
             import io.github.joke.caffeinate.Mutable;
@@ -206,12 +191,11 @@ class MutableProcessorSpec extends Specification {
             }
         ''')
 
-        when:
+        expect:
         def compilation = javac()
             .withProcessors(new CaffeinateProcessor())
             .compile(source)
 
-        then:
         compilation.status() == Compilation.Status.FAILURE
         compilation.errors().any {
             it.getMessage(null).contains('does not match any getter-derived property')
@@ -219,7 +203,6 @@ class MutableProcessorSpec extends Specification {
     }
 
     def 'fails when declared setter has wrong parameter type'() {
-        given:
         def source = JavaFileObjects.forSourceString('test.Person', '''\
             package test;
             import io.github.joke.caffeinate.Mutable;
@@ -230,12 +213,11 @@ class MutableProcessorSpec extends Specification {
             }
         ''')
 
-        when:
+        expect:
         def compilation = javac()
             .withProcessors(new CaffeinateProcessor())
             .compile(source)
 
-        then:
         compilation.status() == Compilation.Status.FAILURE
         compilation.errors().any {
             it.getMessage(null).contains('does not match any getter-derived property')
@@ -243,7 +225,6 @@ class MutableProcessorSpec extends Specification {
     }
 
     def 'generates field and setter for getter inherited from parent interface'() {
-        given:
         def named = JavaFileObjects.forSourceString('test.Named', '''\
             package test;
             interface Named { String getName(); }
@@ -257,12 +238,11 @@ class MutableProcessorSpec extends Specification {
             }
         ''')
 
-        when:
+        expect:
         def compilation = javac()
             .withProcessors(new CaffeinateProcessor())
             .compile(named, source)
 
-        then:
         compilation.status() == Compilation.Status.SUCCESS
 
         and:
@@ -279,7 +259,6 @@ class MutableProcessorSpec extends Specification {
     }
 
     def 'generates mutable implementation extending abstract class'() {
-        given:
         def source = JavaFileObjects.forSourceString('test.AbstractEntity', '''\
             package test;
             import io.github.joke.caffeinate.Mutable;
@@ -289,12 +268,11 @@ class MutableProcessorSpec extends Specification {
             }
         ''')
 
-        when:
+        expect:
         def compilation = javac()
             .withProcessors(new CaffeinateProcessor())
             .compile(source)
 
-        then:
         compilation.status() == Compilation.Status.SUCCESS
 
         and:
@@ -310,7 +288,6 @@ class MutableProcessorSpec extends Specification {
     }
 
     def 'fails when @Mutable applied to abstract class with no no-args constructor'() {
-        given:
         def source = JavaFileObjects.forSourceString('test.AbstractEntity', '''\
             package test;
             import io.github.joke.caffeinate.Mutable;
@@ -321,12 +298,11 @@ class MutableProcessorSpec extends Specification {
             }
         ''')
 
-        when:
+        expect:
         def compilation = javac()
             .withProcessors(new CaffeinateProcessor())
             .compile(source)
 
-        then:
         compilation.status() == Compilation.Status.FAILURE
         compilation.errors().any {
             it.getMessage(null).contains('requires a no-args constructor')
@@ -334,7 +310,6 @@ class MutableProcessorSpec extends Specification {
     }
 
     def 'propagates @Nullable to field, getter, constructor parameter, and setter parameter'() {
-        given:
         def nullable = JavaFileObjects.forSourceString('test.Nullable', '''\
             package test;
             public @interface Nullable {}
@@ -349,12 +324,11 @@ class MutableProcessorSpec extends Specification {
             }
         ''')
 
-        when:
+        expect:
         def compilation = javac()
             .withProcessors(new CaffeinateProcessor())
             .compile(nullable, source)
 
-        then:
         compilation.status() == Compilation.Status.SUCCESS
 
         and:

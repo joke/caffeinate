@@ -14,8 +14,7 @@ class ConstructorStrategySpec extends Specification {
     final strategy = new ConstructorStrategy()
 
     def 'generates constructor with parameters for properties'() {
-        final source = Stub(TypeElement)
-        source.kind >> ElementKind.INTERFACE
+        final TypeElement source = Stub()
         final model = new ClassModel()
         model.properties.add(new Property('name', TypeName.get(String), 'getName', []))
 
@@ -23,6 +22,7 @@ class ConstructorStrategySpec extends Specification {
         strategy.generate(source, model)
 
         then:
+        source.kind >> ElementKind.INTERFACE
         0 * _
 
         expect:
@@ -33,14 +33,14 @@ class ConstructorStrategySpec extends Specification {
     }
 
     def 'does not generate constructor when properties are empty'() {
-        final source = Stub(TypeElement)
-        source.kind >> ElementKind.INTERFACE
+        final TypeElement source = Stub()
         final model = new ClassModel()
 
         when:
         strategy.generate(source, model)
 
         then:
+        source.kind >> ElementKind.INTERFACE
         0 * _
 
         expect:
@@ -48,8 +48,7 @@ class ConstructorStrategySpec extends Specification {
     }
 
     def 'adds super() for non-interface source'() {
-        final source = Stub(TypeElement)
-        source.kind >> ElementKind.CLASS
+        final TypeElement source = Stub()
         final model = new ClassModel()
         model.properties.add(new Property('id', TypeName.get(String), 'getId', []))
 
@@ -57,6 +56,7 @@ class ConstructorStrategySpec extends Specification {
         strategy.generate(source, model)
 
         then:
+        source.kind >> ElementKind.CLASS
         0 * _
 
         expect:
@@ -64,8 +64,7 @@ class ConstructorStrategySpec extends Specification {
     }
 
     def 'does not add super() for interface source'() {
-        final source = Stub(TypeElement)
-        source.kind >> ElementKind.INTERFACE
+        final TypeElement source = Stub()
         final model = new ClassModel()
         model.properties.add(new Property('id', TypeName.get(String), 'getId', []))
 
@@ -73,6 +72,7 @@ class ConstructorStrategySpec extends Specification {
         strategy.generate(source, model)
 
         then:
+        source.kind >> ElementKind.INTERFACE
         0 * _
 
         expect:
@@ -81,8 +81,7 @@ class ConstructorStrategySpec extends Specification {
 
     def 'propagates annotations to constructor parameters'() {
         final annotation = AnnotationSpec.builder(Override).build()
-        final source = Stub(TypeElement)
-        source.kind >> ElementKind.INTERFACE
+        final TypeElement source = Stub()
         final model = new ClassModel()
         model.properties.add(new Property('name', TypeName.get(String), 'getName', [annotation]))
 
@@ -90,6 +89,7 @@ class ConstructorStrategySpec extends Specification {
         strategy.generate(source, model)
 
         then:
+        source.kind >> ElementKind.INTERFACE
         0 * _
 
         expect:

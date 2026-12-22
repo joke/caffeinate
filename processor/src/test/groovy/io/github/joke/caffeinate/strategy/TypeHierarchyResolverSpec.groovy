@@ -15,13 +15,7 @@ import javax.lang.model.util.Types
 
 class TypeHierarchyResolverSpec extends Specification {
 
-    Types types = Stub() {
-        erasure(_) >> { TypeMirror t ->
-            final erased = Stub(TypeMirror)
-            erased.toString() >> "erased<${t.toString()}>"
-            return erased
-        }
-    }
+    Types types = typesWithErasure()
 
     @Subject(TypeHierarchyResolver)
     final resolver = new TypeHierarchyResolver(types)
@@ -84,18 +78,10 @@ class TypeHierarchyResolverSpec extends Specification {
     }
 
     def 'skips non-abstract superclass'() {
-        final superElement = Stub(TypeElement)
-        superElement.interfaces >> []
-        final superSuperclass = Stub(TypeMirror)
-        superSuperclass.kind >> TypeKind.NONE
-        superElement.superclass >> superSuperclass
-        superElement.enclosedElements >> []
-        superElement.modifiers >> EnumSet.noneOf(Modifier)
-        superElement.qualifiedName >> mockName('test.Parent')
+        final TypeElement superElement = Stub()
+        final TypeMirror superSuperclass = Stub()
 
-        final superMirror = Stub(TypeMirror)
-        superMirror.kind >> TypeKind.DECLARED
-        types.asElement(superMirror) >> superElement
+        final TypeMirror superMirror = Stub()
 
         final method = mockAbstractMethod('getName')
         final element = mockTypeElementWithSuperclass([], superMirror, [method])
@@ -104,6 +90,14 @@ class TypeHierarchyResolverSpec extends Specification {
         final result = resolver.getAllAbstractMethods(element)
 
         then:
+        superElement.interfaces >> []
+        superSuperclass.kind >> TypeKind.NONE
+        superElement.superclass >> superSuperclass
+        superElement.enclosedElements >> []
+        superElement.modifiers >> EnumSet.noneOf(Modifier)
+        superElement.qualifiedName >> mockName('test.Parent')
+        superMirror.kind >> TypeKind.DECLARED
+        types.asElement(superMirror) >> superElement
         0 * _
 
         expect:
@@ -112,13 +106,9 @@ class TypeHierarchyResolverSpec extends Specification {
     }
 
     def 'skips java.lang.Object superclass'() {
-        final superElement = Stub(TypeElement)
-        superElement.qualifiedName >> mockName('java.lang.Object')
-        superElement.modifiers >> EnumSet.of(Modifier.ABSTRACT)
+        final TypeElement superElement = Stub()
 
-        final superMirror = Stub(TypeMirror)
-        superMirror.kind >> TypeKind.DECLARED
-        types.asElement(superMirror) >> superElement
+        final TypeMirror superMirror = Stub()
 
         final method = mockAbstractMethod('getName')
         final element = mockTypeElementWithSuperclass([], superMirror, [method])
@@ -127,6 +117,10 @@ class TypeHierarchyResolverSpec extends Specification {
         final result = resolver.getAllAbstractMethods(element)
 
         then:
+        superElement.qualifiedName >> mockName('java.lang.Object')
+        superElement.modifiers >> EnumSet.of(Modifier.ABSTRACT)
+        superMirror.kind >> TypeKind.DECLARED
+        types.asElement(superMirror) >> superElement
         0 * _
 
         expect:
@@ -138,8 +132,7 @@ class TypeHierarchyResolverSpec extends Specification {
         final ifaceMethod = mockAbstractMethod('getId')
         final ifaceElement = mockTypeElement([], TypeKind.NONE, [ifaceMethod])
 
-        final ifaceMirror = Stub(TypeMirror)
-        types.asElement(ifaceMirror) >> ifaceElement
+        final TypeMirror ifaceMirror = Stub()
 
         final method = mockAbstractMethod('getName')
         final element = mockTypeElement([ifaceMirror], TypeKind.NONE, [method])
@@ -148,6 +141,7 @@ class TypeHierarchyResolverSpec extends Specification {
         final result = resolver.getAllAbstractMethods(element)
 
         then:
+        types.asElement(ifaceMirror) >> ifaceElement
         0 * _
 
         expect:
@@ -155,10 +149,9 @@ class TypeHierarchyResolverSpec extends Specification {
     }
 
     def 'skips interface element that is not a TypeElement'() {
-        final nonTypeElement = Stub(Element)
+        final Element nonTypeElement = Stub()
 
-        final ifaceMirror = Stub(TypeMirror)
-        types.asElement(ifaceMirror) >> nonTypeElement
+        final TypeMirror ifaceMirror = Stub()
 
         final method = mockAbstractMethod('getName')
         final element = mockTypeElement([ifaceMirror], TypeKind.NONE, [method])
@@ -167,6 +160,7 @@ class TypeHierarchyResolverSpec extends Specification {
         final result = resolver.getAllAbstractMethods(element)
 
         then:
+        types.asElement(ifaceMirror) >> nonTypeElement
         0 * _
 
         expect:
@@ -178,8 +172,7 @@ class TypeHierarchyResolverSpec extends Specification {
         final ifaceMethod = mockAbstractMethod('getName')
         final ifaceElement = mockTypeElement([], TypeKind.NONE, [ifaceMethod])
 
-        final ifaceMirror = Stub(TypeMirror)
-        types.asElement(ifaceMirror) >> ifaceElement
+        final TypeMirror ifaceMirror = Stub()
 
         final method = mockAbstractMethod('getName')
         final element = mockTypeElement([ifaceMirror], TypeKind.NONE, [method])
@@ -188,6 +181,7 @@ class TypeHierarchyResolverSpec extends Specification {
         final result = resolver.getAllAbstractMethods(element)
 
         then:
+        types.asElement(ifaceMirror) >> ifaceElement
         0 * _
 
         expect:
@@ -197,12 +191,8 @@ class TypeHierarchyResolverSpec extends Specification {
     def 'collects methods from abstract superclass hierarchy'() {
         final superMethod = mockAbstractMethod('getId')
         final superElement = mockTypeElement([], TypeKind.NONE, [superMethod])
-        superElement.modifiers >> EnumSet.of(Modifier.ABSTRACT)
-        superElement.qualifiedName >> mockName('test.Parent')
 
-        final superMirror = Stub(TypeMirror)
-        superMirror.kind >> TypeKind.DECLARED
-        types.asElement(superMirror) >> superElement
+        final TypeMirror superMirror = Stub()
 
         final method = mockAbstractMethod('getName')
         final element = mockTypeElementWithSuperclass([], superMirror, [method])
@@ -211,6 +201,10 @@ class TypeHierarchyResolverSpec extends Specification {
         final result = resolver.getAllAbstractMethods(element)
 
         then:
+        superElement.modifiers >> EnumSet.of(Modifier.ABSTRACT)
+        superElement.qualifiedName >> mockName('test.Parent')
+        superMirror.kind >> TypeKind.DECLARED
+        types.asElement(superMirror) >> superElement
         0 * _
 
         expect:
@@ -220,30 +214,30 @@ class TypeHierarchyResolverSpec extends Specification {
     // --- helpers ---
 
     private ExecutableElement mockAbstractMethod(String name) {
-        final method = Stub(ExecutableElement)
+        final ExecutableElement method = Stub()
         final simpleName = mockName(name)
         method.simpleName >> simpleName
         method.modifiers >> EnumSet.of(Modifier.ABSTRACT, Modifier.PUBLIC)
         method.parameters >> []
         method.kind >> ElementKind.METHOD
 
-        return method
+        method
     }
 
     private ExecutableElement mockConcreteMethod(String name) {
-        final method = Stub(ExecutableElement)
+        final ExecutableElement method = Stub()
         final simpleName = mockName(name)
         method.simpleName >> simpleName
         method.modifiers >> EnumSet.of(Modifier.PUBLIC)
         method.kind >> ElementKind.METHOD
-        return method
+        method
     }
 
     private TypeElement mockTypeElement(List<TypeMirror> interfaces, TypeKind superKind, List<Element> enclosed) {
-        final element = Stub(TypeElement)
+        final TypeElement element = Stub()
         element.interfaces >> interfaces
 
-        final superclass = Stub(TypeMirror)
+        final TypeMirror superclass = Stub()
         superclass.kind >> superKind
         element.superclass >> superclass
 
@@ -251,24 +245,34 @@ class TypeHierarchyResolverSpec extends Specification {
         element.modifiers >> EnumSet.of(Modifier.ABSTRACT)
         element.qualifiedName >> mockName('test.Element')
 
-        return element
+        element
     }
 
     private TypeElement mockTypeElementWithSuperclass(List<TypeMirror> interfaces, TypeMirror superMirror, List<Element> enclosed) {
-        final element = Stub(TypeElement)
+        final TypeElement element = Stub()
         element.interfaces >> interfaces
         element.superclass >> superMirror
         element.enclosedElements >> enclosed
         element.modifiers >> EnumSet.of(Modifier.ABSTRACT)
         element.qualifiedName >> mockName('test.Element')
 
-        return element
+        element
     }
 
     private Name mockName(String value) {
-        final name = Stub(Name)
+        final Name name = Stub()
         name.toString() >> value
-        name.contentEquals(_) >> { CharSequence s -> value == s.toString() }
-        return name
+        name.contentEquals { it instanceof CharSequence } >> { CharSequence s -> value == s.toString() }
+        name
+    }
+
+    private Types typesWithErasure() {
+        final Types types = Stub()
+        types.erasure { it instanceof TypeMirror } >> { TypeMirror t ->
+            final TypeMirror erased = Stub()
+            erased.toString() >> "erased<${t}>"
+            erased
+        }
+        types
     }
 }

@@ -1,10 +1,9 @@
 package io.github.joke.caffeinate.strategy;
 
-import com.palantir.javapoet.MethodSpec;
-import com.palantir.javapoet.ParameterSpec;
+import static io.github.joke.caffeinate.strategy.ConstructorSupport.addAssignedParameter;
+import static io.github.joke.caffeinate.strategy.ConstructorSupport.publicConstructor;
+
 import javax.inject.Inject;
-import javax.lang.model.element.ElementKind;
-import javax.lang.model.element.Modifier;
 import javax.lang.model.element.TypeElement;
 
 public class ConstructorStrategy implements GenerationStrategy {
@@ -13,24 +12,13 @@ public class ConstructorStrategy implements GenerationStrategy {
     ConstructorStrategy() {}
 
     @Override
-    public void generate(TypeElement source, ClassModel model) {
+    public void generate(final TypeElement source, final ClassModel model) {
         if (model.getProperties().isEmpty()) {
             return;
         }
 
-        MethodSpec.Builder constructor = MethodSpec.constructorBuilder().addModifiers(Modifier.PUBLIC);
-
-        if (source.getKind() != ElementKind.INTERFACE) {
-            constructor.addStatement("super()");
-        }
-
-        for (Property property : model.getProperties()) {
-            ParameterSpec.Builder param = ParameterSpec.builder(property.getType(), property.getFieldName());
-            property.getAnnotations().forEach(param::addAnnotation);
-            constructor.addParameter(param.build());
-            constructor.addStatement("this.$N = $N", property.getFieldName(), property.getFieldName());
-        }
-
+        final var constructor = publicConstructor(source);
+        model.getProperties().forEach(property -> addAssignedParameter(constructor, property));
         model.getMethods().add(constructor.build());
     }
 }
